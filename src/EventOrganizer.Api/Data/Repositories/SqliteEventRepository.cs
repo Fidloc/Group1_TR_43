@@ -88,6 +88,7 @@ public sealed class SqliteEventRepository : IEventRepository
             existing.Description = ev.Description;
             existing.Status = ev.Status;
             _db.Entry(existing).Property(e => e.BudgetLimit).CurrentValue = ev.BudgetLimit;
+            _db.Entry(existing).Property(e => e.Type).CurrentValue = ev.Type;
             await _db.SaveChangesAsync();
         }
     }

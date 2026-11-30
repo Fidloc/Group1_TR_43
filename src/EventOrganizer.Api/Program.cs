@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using EventOrganizer.Api.Contracts;
 using EventOrganizer.Api.Data;
 using EventOrganizer.Api.Data.Interfaces;
@@ -7,13 +8,17 @@ using EventOrganizer.Api.Endpoints;
 using EventOrganizer.Api.Pages.ApiFacade;
 using EventOrganizer.Api.Services.Implementations;
 using EventOrganizer.Api.Services.Interfaces;
+using EventOrganizer.Api.Services.Strategies;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Налаштування серіалізації JSON у camelCase
+// Налаштування серіалізації JSON у camelCase та підтримка enum у вигляді рядків
 builder.Services.ConfigureHttpJsonOptions(o =>
-    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
+{
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 builder.Services.AddRazorPages();
 builder.Services.AddDistributedMemoryCache();
@@ -43,6 +48,7 @@ builder.Services.AddScoped<IEventRepository, SqliteEventRepository>();
 builder.Services.AddScoped<IExpenseRepository, SqliteExpenseRepository>();
 
 // Реєстрація сервіси прикладної та предметної логіки у DI (BLL)
+builder.Services.AddSingleton<IExpenseSplitStrategyResolver, DefaultExpenseSplitStrategyResolver>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IExpenseService, ExpenseService>();

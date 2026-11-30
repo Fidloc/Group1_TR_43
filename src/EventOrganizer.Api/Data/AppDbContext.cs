@@ -42,6 +42,7 @@ public sealed class AppDbContext : DbContext
             entity.Property(e => e.InviteCode).IsRequired();
             entity.Property(e => e.Status).HasConversion<string>().IsRequired();
             entity.Property(e => e.BudgetLimit).HasColumnType("TEXT");
+            entity.Property(e => e.Type).HasConversion<string>().HasDefaultValue(EventType.EqualSplit).IsRequired();
         });
 
         // Participation
