@@ -48,7 +48,10 @@ builder.Services.AddScoped<IEventRepository, SqliteEventRepository>();
 builder.Services.AddScoped<IExpenseRepository, SqliteExpenseRepository>();
 
 // Реєстрація сервіси прикладної та предметної логіки у DI (BLL)
-builder.Services.AddSingleton<IExpenseSplitStrategyResolver, DefaultExpenseSplitStrategyResolver>();
+builder.Services.AddSingleton<IExpenseSplitStrategy, EqualSplitStrategy>();
+builder.Services.AddSingleton<IExpenseSplitStrategy, OrganizerCoversStrategy>();
+builder.Services.AddSingleton<IExpenseSplitStrategy, OrganizerExemptStrategy>();
+builder.Services.AddSingleton<IExpenseSplitStrategyResolver, ExpenseSplitStrategyResolver>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
