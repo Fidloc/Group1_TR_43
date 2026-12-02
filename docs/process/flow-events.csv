@@ -1,0 +1,19 @@
+час,картка,попередній стан,новий стан,відповідальний,доказ
+2026-12-01T14:10+02:00,#37,Todo,In Progress,@tkmarichka27-jpg,Налаштовано Kanban Board (label:lab-8) і створено гілку docs/lab8-kanban-metrics-and-rc1
+2026-12-01T14:30+02:00,#36,Todo,In Progress,@voodoomeggy,Стартовано Крок 0 у гілці feat/lab8-contracts
+2026-12-01T15:25+02:00,#37,In Progress,Review,@tkmarichka27-jpg,PR зі стартовими правилами Канбан та матрицею ризиків у docs/process/kanban.md
+2026-12-01T16:05+02:00,#37,Review,Done,@Fidloc,Схвалено PR та змержено базові правила процесу в main
+2026-12-01T16:50+02:00,#36,In Progress,Review,@voodoomeggy,PR контракту EventType та інтерфейсів IExpenseSplitStrategy (156/156 тестів)
+2026-12-01T17:40+02:00,#36,Review,Done,@tkmarichka27-jpg,Схвалено PR Кроку 0 та змержено контракти й міграцію AddEventType у main
+2026-12-01T18:15+02:00,#38,Todo,In Progress,@ansstassya,Стартовано виправлення термінового дефекту FR-16 у гілці fix/budget-limit-below-spent
+2026-12-01T19:10+02:00,#40,Todo,In Progress,@voodoomeggy,Стартовано оновлення фасаду, UI та SQLite-тестів у гілці feat/event-type-db-and-ui
+2026-12-01T19:20+02:00,#39,Todo,In Progress,@Fidloc,Стартовано реалізацію стратегій GoF і coverlet у гілці feat/event-type-strategies-and-ci
+2026-12-01T20:05+02:00,#38,In Progress,Review,@ansstassya,PR виправлення BudgetLimit < totalSpent (коміт 1 червоний тест -> коміт 2 зелений тест)
+2026-12-01T20:40+02:00,#38,Review,Done,@voodoomeggy,Рев'ю PR дефекту та перевірка на /Events/Details; змержено в main
+2026-12-01T20:50+02:00,#41,Todo,In Progress,@tkmarichka27-jpg,Витягнуто фіналізацію документації та метрик після звільнення слоту WIP (2/3 -> 3/3)
+2026-12-01T22:15+02:00,#40,In Progress,Review,@voodoomeggy,PR вибору EventType у Razor Pages/Facade та тестів SqliteEventTypeTests
+2026-12-02T09:15+02:00,#39,In Progress,Review,@Fidloc,PR трьох стратегій розподілу витрат та налаштування coverlet.collector у .github/workflows/ci.yml
+2026-12-02T09:30+02:00,#40,Review,Done,@ansstassya,Схвалено PR UI та контрактних тестів фасаду; змержено в main
+2026-12-02T10:05+02:00,#39,Review,Done,@tkmarichka27-jpg,Схвалено PR стратегій та CI; артефакт coverage.cobertura.xml збережено, змержено в main
+2026-12-02T10:35+02:00,#41,In Progress,Review,@tkmarichka27-jpg,PR з оновленими моделями (implementation.md, traceability.md), аналізом покриття та метриками потоку
+2026-12-02T11:05+02:00,#41,Review,Done,@Fidloc,Змержено фінальну документацію в main та зафіксовано реліз-кандидат тегом v2.1.0-rc.1
