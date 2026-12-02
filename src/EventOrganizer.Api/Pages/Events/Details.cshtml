@@ -1,4 +1,5 @@
 @page
+@using EventOrganizer.Api.Pages.ApiFacade
 @model EventOrganizer.Api.Pages.Events.DetailsModel
 @{
     ViewData["Title"] = Model.Event?.Title ?? "Деталі події";
@@ -45,6 +46,7 @@
         <div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
                 <span class="@statusBadgeClass">@statusLabel</span>
+                <span class="@EventTypeDisplay.GetBadgeClass(ev.Type)" title="@EventTypeDisplay.GetDescription(ev.Type)">@EventTypeDisplay.GetLabel(ev.Type)</span>
                 <span class="invite-tag">Код запрошення: <b>@ev.InviteCode</b></span>
             </div>
             <h1 class="details-title">@ev.Title</h1>
@@ -168,7 +170,13 @@
 <div class="grid-2">
     <div class="card">
         <h2>Додайте витрату</h2>
-        <p class="subtitle">Можна одразу обрати учасників для атомарного розподілу в одній транзакції</p>
+        <p class="subtitle">
+            Можна одразу обрати учасників для атомарного розподілу в одній транзакції
+            @if (ev.Type != "EqualSplit")
+            {
+                <br /><span><b>@EventTypeDisplay.GetLabel(ev.Type):</b> @EventTypeDisplay.GetDescription(ev.Type)</span>
+            }
+        </p>
         <form method="post" asp-page-handler="AddExpense" asp-route-id="@ev.Id">
             <div class="field">
                 <label>Хто оплатив</label>
@@ -286,6 +294,16 @@
                 <div class="field">
                     <label>Новий опис</label>
                     <input type="text" name="editDesc" value="@ev.Description" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label for="editType">Тип розподілу витрат</label>
+                    <select id="editType" name="editType">
+                        <option value="EqualSplit" selected="@(string.IsNullOrEmpty(ev.Type) || ev.Type == "EqualSplit")">Спільна (порівну)</option>
+                        <option value="OrganizerCovers" selected="@(ev.Type == "OrganizerCovers")">За рахунок організатора</option>
+                        <option value="OrganizerExempt" selected="@(ev.Type == "OrganizerExempt")">Організатор не скидається</option>
+                    </select>
                 </div>
                 <div class="field">
                     <label>Ліміт бюджету (грн, порожньо — без змін)</label>

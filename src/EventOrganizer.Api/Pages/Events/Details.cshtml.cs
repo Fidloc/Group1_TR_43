@@ -1,5 +1,6 @@
 using System.Globalization;
 using EventOrganizer.Api.Contracts;
+using EventOrganizer.Api.Models;
 using EventOrganizer.Api.Pages.ApiFacade;
 using Microsoft.AspNetCore.Mvc;
 
@@ -43,10 +44,22 @@ public sealed class DetailsModel : ApiPageModel
         string editDate,
         string editPlace,
         string editDesc,
-        string? editBudget)
+        string? editBudget,
+        string? editType = null)
     {
         if (!IsLoggedIn)
             return RedirectToPage("/Account/Login");
+
+        EventType? parsedType = null;
+        if (!string.IsNullOrWhiteSpace(editType))
+        {
+            if (!EventTypeDisplay.TryParse(editType, out var resolvedType))
+            {
+                TempData["EditError"] = "Некоректний тип події.";
+                return RedirectToPage(new { id });
+            }
+            parsedType = resolvedType;
+        }
 
         decimal? parsedBudget = null;
         if (!string.IsNullOrWhiteSpace(editBudget))
@@ -66,7 +79,8 @@ public sealed class DetailsModel : ApiPageModel
             editDate ?? "",
             editPlace ?? "",
             editDesc ?? "",
-            parsedBudget));
+            parsedBudget,
+            parsedType));
 
         if (result.IsSuccess)
         {

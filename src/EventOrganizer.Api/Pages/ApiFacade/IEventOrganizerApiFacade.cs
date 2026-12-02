@@ -17,7 +17,8 @@ public interface IEventOrganizerApiFacade
         string date,
         string place,
         string description,
-        object? budgetLimit);
+        object? budgetLimit,
+        EventType type = EventType.EqualSplit);
 
     Task<ApiCallResult<int?>> JoinEventAsync(int userId, string inviteCode);
 
