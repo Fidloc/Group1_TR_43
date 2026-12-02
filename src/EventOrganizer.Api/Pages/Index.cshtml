@@ -1,4 +1,5 @@
 @page
+@using EventOrganizer.Api.Pages.ApiFacade
 @model EventOrganizer.Api.Pages.IndexModel
 @{
     ViewData["Title"] = "Події";
@@ -85,6 +86,10 @@
                         <span class="invite-tag">Код: <b>@ev.InviteCode</b></span>
                     </div>
 
+                    <div class="event-type-row">
+                        <span class="@EventTypeDisplay.GetBadgeClass(ev.Type)" title="@EventTypeDisplay.GetDescription(ev.Type)">@EventTypeDisplay.GetLabel(ev.Type)</span>
+                    </div>
+
                     <h3 class="event-card-title">@ev.Title</h3>
                     <div class="event-card-meta">
                         <span>@ev.Date.ToString("dd.MM.yyyy")</span>
@@ -156,9 +161,19 @@
                     <input type="text" name="budgetLimit" placeholder="Наприклад: 2500.00" />
                 </div>
             </div>
-            <div class="field">
-                <label>Опис</label>
-                <input type="text" name="eventDescription" placeholder="Короткий опис заходу" />
+            <div class="form-row">
+                <div class="field">
+                    <label>Опис</label>
+                    <input type="text" name="eventDescription" placeholder="Короткий опис заходу" />
+                </div>
+                <div class="field">
+                    <label for="eventType">Тип розподілу витрат</label>
+                    <select id="eventType" name="eventType">
+                        <option value="EqualSplit" selected>Спільна (порівну)</option>
+                        <option value="OrganizerCovers">За рахунок організатора</option>
+                        <option value="OrganizerExempt">Організатор не скидається</option>
+                    </select>
+                </div>
             </div>
             <button type="submit" class="btn-primary">Створити подію</button>
         </form>

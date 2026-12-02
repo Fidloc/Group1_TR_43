@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using EventOrganizer.Api.Contracts;
 using EventOrganizer.Api.Models;
 
@@ -7,6 +8,11 @@ namespace EventOrganizer.Api.Pages.ApiFacade;
 
 public sealed class EventOrganizerApiFacade : IEventOrganizerApiFacade
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     public const string LoginFallback = "Невірна електронна пошта або пароль.";
     public const string RegisterFallback = "Не вдалося зареєструвати користувача.";
     public const string CreateEventFallback = "Не вдалося створити подію.";
@@ -76,7 +82,8 @@ public sealed class EventOrganizerApiFacade : IEventOrganizerApiFacade
         string date,
         string place,
         string description,
-        object? budgetLimit)
+        object? budgetLimit,
+        EventType type = EventType.EqualSplit)
     {
         using var response = await _httpClient.PostAsJsonAsync("/api/events", new
         {
@@ -85,7 +92,8 @@ public sealed class EventOrganizerApiFacade : IEventOrganizerApiFacade
             date,
             place,
             description,
-            budgetLimit
+            budgetLimit,
+            type = type.ToString()
         });
 
         if (!response.IsSuccessStatusCode)
@@ -151,7 +159,7 @@ public sealed class EventOrganizerApiFacade : IEventOrganizerApiFacade
 
     public async Task<ApiCallResult> UpdateEventAsync(int eventId, UpdateEventRequest request)
     {
-        using var response = await _httpClient.PutAsJsonAsync($"/api/events/{eventId}", request);
+        using var response = await _httpClient.PutAsJsonAsync($"/api/events/{eventId}", request, JsonOptions);
 
         return response.IsSuccessStatusCode
             ? new ApiCallResult(true)

@@ -1,5 +1,6 @@
 using System.Globalization;
 using EventOrganizer.Api.Contracts;
+using EventOrganizer.Api.Models;
 using EventOrganizer.Api.Pages.ApiFacade;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,10 +41,20 @@ public sealed class IndexModel : ApiPageModel
         string eventDate,
         string eventPlace,
         string eventDescription,
-        string? budgetLimit)
+        string? budgetLimit,
+        string? eventType = null)
     {
         if (!IsLoggedIn)
             return RedirectToPage("/Account/Login");
+
+        var parsedType = EventType.EqualSplit;
+        if (!string.IsNullOrWhiteSpace(eventType) && !EventTypeDisplay.TryParse(eventType, out parsedType))
+        {
+            CreateEventSuccess = false;
+            CreateEventMessage = "Некоректний тип події.";
+            await LoadEventsAsync();
+            return Page();
+        }
 
         object? budgetValue = null;
         if (!string.IsNullOrWhiteSpace(budgetLimit))
@@ -60,7 +71,8 @@ public sealed class IndexModel : ApiPageModel
             eventDate ?? "",
             eventPlace ?? "",
             eventDescription ?? "",
-            budgetValue);
+            budgetValue,
+            parsedType);
 
         if (result.IsSuccess)
         {
