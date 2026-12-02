@@ -12,6 +12,7 @@ public sealed class Event
     public string InviteCode { get; set; } = "";
     public EventStatus Status { get; set; } = EventStatus.Created;
     public decimal? BudgetLimit { get; private set; }
+    public EventType Type { get; private set; } = EventType.EqualSplit;
 
     public bool IsActive => Status == EventStatus.Created;
 
@@ -60,6 +61,18 @@ public sealed class Event
             return "invalid_budget";
 
         BudgetLimit = limit.Value;
+        return null;
+    }
+
+    public string? TrySetEventType(EventType type)
+    {
+        if (!IsActive)
+            return "event_not_active";
+
+        if (!Enum.IsDefined(type))
+            return "invalid_event_type";
+
+        Type = type;
         return null;
     }
 }

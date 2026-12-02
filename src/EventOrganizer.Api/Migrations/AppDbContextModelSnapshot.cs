@@ -49,6 +49,12 @@ namespace EventOrganizer.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("EqualSplit");
+
                     b.HasKey("Id");
 
                     b.ToTable("Events", (string)null);
