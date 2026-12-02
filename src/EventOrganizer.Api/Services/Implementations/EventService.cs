@@ -96,8 +96,11 @@ public sealed class EventService : IEventService
         if (error is not null)
             return (null, error);
 
-        await _eventRepository.UpdateEventAsync(ev!);
         var totalSpent = await _expenseRepository.GetTotalSpentByEventIdAsync(eventId);
+        if (request.BudgetLimit is not null && request.BudgetLimit.Value < totalSpent)
+            return (null, "budget_exceeded");
+
+        await _eventRepository.UpdateEventAsync(ev!);
         return (EventManagement.ToDetails(ev!, participations, totalSpent), null);
     }
 
