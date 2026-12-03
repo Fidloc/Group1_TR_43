@@ -25,6 +25,7 @@ public static class ApiErrors
             "sum_mismatch" => (400, "Сума часток не збігається із сумою витрати."),
             "budget_exceeded" => (409, "Перевищено встановлений бюджет події."),
             "invalid_budget" => (400, "Бюджет має бути додатним числом (не більше 10 000 000 грн) із точністю до копійок."),
+            "invalid_event_type" => (400, "Некоректний тип події."),
             _ => (400, "Некоректний запит.")
         };
         return Results.Json(new ApiError(code, message), statusCode: status);

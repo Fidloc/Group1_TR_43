@@ -1,10 +1,13 @@
 using System.Net;
 using System.Text.Json;
 using EventOrganizer.Api.Contracts;
+using EventOrganizer.Api.Models;
 using EventOrganizer.Api.Pages.ApiFacade;
 
 namespace EventOrganizer.Tests;
 
+// Контрактні тести фасаду Web API: FakeHttpHandler працює одночасно як stub (фіксовані JSON-відповіді)
+// і як spy (фіксує Requests, RequestMethod, RequestUri, RequestBody для перевірки HTTP-контракту).
 public class WebApiFacadeTests
 {
     private static (EventOrganizerApiFacade Facade, FakeHttpHandler Handler) CreateFacade()
@@ -616,5 +619,151 @@ public class WebApiFacadeTests
 
         Assert.Empty(result);
         Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task CreateEvent_DefaultType_SendsEqualSplitInRequestBody()
+    {
+        var (facade, handler) = CreateFacade();
+        handler.When(HttpMethod.Post, "/api/events", HttpStatusCode.Created, """{"id":21,"inviteCode":"DEF001"}""");
+
+        var result = await facade.CreateEventAsync(1, "Похід", "2027-07-01", "Гори", "Маршрут", null);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("EqualSplit", BodyOf(handler.Requests[0]).GetProperty("type").GetString());
+    }
+
+    [Theory]
+    [InlineData(EventType.OrganizerCovers, "OrganizerCovers")]
+    [InlineData(EventType.OrganizerExempt, "OrganizerExempt")]
+    public async Task CreateEvent_WithExplicitEventType_SendsTypeStringInRequestBody(
+        EventType eventType,
+        string expectedType)
+    {
+        var (facade, handler) = CreateFacade();
+        handler.When(HttpMethod.Post, "/api/events", HttpStatusCode.Created, """{"id":22,"inviteCode":"TYP002"}""");
+
+        var result = await facade.CreateEventAsync(1, "Корпоратив", "2027-07-10", "Кафе", "", 5000m, eventType);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal((22, "TYP002"), result.Data);
+        Assert.Equal(expectedType, BodyOf(handler.Requests[0]).GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task CreateEvent_InvalidEventType400_ReturnsServerMessage()
+    {
+        var (facade, handler) = CreateFacade();
+        handler.When(HttpMethod.Post, "/api/events", HttpStatusCode.BadRequest,
+            """{"code":"invalid_event_type","message":"Некоректний тип події."}""");
+
+        var result = await facade.CreateEventAsync(1, "Зустріч", "2027-07-15", "", "", null, (EventType)99);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Некоректний тип події.", result.ErrorMessage);
+    }
+
+    [Theory]
+    [InlineData(EventType.EqualSplit, "EqualSplit")]
+    [InlineData(EventType.OrganizerCovers, "OrganizerCovers")]
+    [InlineData(EventType.OrganizerExempt, "OrganizerExempt")]
+    public async Task UpdateEvent_WithEventType_SendsTypeStringInPutBody(
+        EventType eventType,
+        string expectedType)
+    {
+        var (facade, handler) = CreateFacade();
+        handler.When(HttpMethod.Put, "/api/events/3", HttpStatusCode.OK, EventJson);
+
+        var result = await facade.UpdateEventAsync(3,
+            new UpdateEventRequest(1, "Пікнік", "2027-06-01", "Парк", "Опис", 1500m, eventType));
+
+        Assert.True(result.IsSuccess);
+        var body = BodyOf(handler.Requests[0]);
+        Assert.Equal(HttpMethod.Put, handler.RequestMethod);
+        Assert.Equal("/api/events/3", handler.RequestUri!.AbsolutePath);
+        Assert.Equal(expectedType, body.GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task UpdateEvent_WithoutEventType_SendsNullTypeInPutBody()
+    {
+        var (facade, handler) = CreateFacade();
+        handler.When(HttpMethod.Put, "/api/events/3", HttpStatusCode.OK, EventJson);
+
+        var result = await facade.UpdateEventAsync(3,
+            new UpdateEventRequest(1, "Пікнік", "2027-06-01", "Парк", "Опис"));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(JsonValueKind.Null, BodyOf(handler.Requests[0]).GetProperty("type").ValueKind);
+    }
+
+    [Fact]
+    public async Task GetEvents_DeserializesEventType_AndDefaultsMissingTypeToEqualSplit()
+    {
+        var (facade, handler) = CreateFacade();
+        var explicitTypeEventJson = """
+            {"id":4,"title":"День народження","date":"2027-05-05T00:00:00","place":"Кафе","description":"",
+             "inviteCode":"XYZ789","status":"Created","organizerUserId":1,"participants":[],
+             "budgetLimit":null,"totalSpent":0.00,"type":"OrganizerCovers"}
+            """;
+        handler.When(HttpMethod.Get, "/api/events", HttpStatusCode.OK, $"[{explicitTypeEventJson},{EventJson}]");
+
+        var events = await facade.GetEventsAsync();
+
+        Assert.Equal(2, events.Length);
+        Assert.Equal("OrganizerCovers", events[0].Type);
+        Assert.Equal("EqualSplit", events[1].Type);
+    }
+
+    [Fact]
+    public async Task LoadEventDetails_DeserializesEventTypeFromApiResponse()
+    {
+        var (facade, handler) = CreateFacade();
+        var typedEventJson = """
+            {"id":9,"title":"Виїзд","date":"2027-08-01T00:00:00","place":"Озеро","description":"",
+             "inviteCode":"EXEMPT9","status":"Created","organizerUserId":1,"participants":[],
+             "budgetLimit":2000.00,"totalSpent":100.00,"type":"OrganizerExempt"}
+            """;
+        handler
+            .When(HttpMethod.Get, "/api/events/9", HttpStatusCode.OK, typedEventJson)
+            .When(HttpMethod.Get, "/api/events/9/participants", HttpStatusCode.OK, "[]")
+            .When(HttpMethod.Get, "/api/events/9/balances", HttpStatusCode.OK, "[]")
+            .When(HttpMethod.Get, "/api/events/9/expenses", HttpStatusCode.OK, "[]");
+
+        var data = await facade.LoadEventDetailsAsync(9);
+
+        Assert.NotNull(data);
+        Assert.Equal("OrganizerExempt", data.Event.Type);
+    }
+
+    [Fact]
+    public void EventTypeDisplay_MapsLabelsClassesDescriptionsAndParsesValues()
+    {
+        Assert.Equal("Спільна (порівну)", EventTypeDisplay.GetLabel("EqualSplit"));
+        Assert.Equal("За рахунок організатора", EventTypeDisplay.GetLabel("OrganizerCovers"));
+        Assert.Equal("Організатор не скидається", EventTypeDisplay.GetLabel("OrganizerExempt"));
+        Assert.Equal("Спільна (порівну)", EventTypeDisplay.GetLabel("Unknown"));
+        Assert.Equal("Спільна (порівну)", EventTypeDisplay.GetLabel(null));
+
+        Assert.Equal("badge type-badge type-equal", EventTypeDisplay.GetBadgeClass("EqualSplit"));
+        Assert.Equal("badge type-badge type-covers", EventTypeDisplay.GetBadgeClass("OrganizerCovers"));
+        Assert.Equal("badge type-badge type-exempt", EventTypeDisplay.GetBadgeClass("OrganizerExempt"));
+        Assert.Equal("badge type-badge type-equal", EventTypeDisplay.GetBadgeClass(null));
+
+        Assert.Contains("порівну між обраними учасниками", EventTypeDisplay.GetDescription("EqualSplit"));
+        Assert.Contains("бере на себе Організатор", EventTypeDisplay.GetDescription("OrganizerCovers"));
+        Assert.Contains("без участі Організатора", EventTypeDisplay.GetDescription("OrganizerExempt"));
+        Assert.Contains("порівну між обраними учасниками", EventTypeDisplay.GetDescription("unexpected"));
+
+        Assert.True(EventTypeDisplay.TryParse("OrganizerCovers", out var parsed1));
+        Assert.Equal(EventType.OrganizerCovers, parsed1);
+
+        Assert.True(EventTypeDisplay.TryParse("  organizerexempt ", out var parsed2));
+        Assert.Equal(EventType.OrganizerExempt, parsed2);
+
+        Assert.False(EventTypeDisplay.TryParse(null, out _));
+        Assert.False(EventTypeDisplay.TryParse("   ", out _));
+        Assert.False(EventTypeDisplay.TryParse("InvalidType", out _));
+        Assert.False(EventTypeDisplay.TryParse("99", out _));
     }
 }

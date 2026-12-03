@@ -652,6 +652,34 @@ button.secondary:hover,
     color: var(--text-muted);
 }
 
+.event-type-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge.type-badge {
+    border: 1px solid var(--border-lavender);
+}
+
+.badge.type-equal {
+    background: #eef4ff;
+    border-color: #c9d9fb;
+    color: #2c4f99;
+}
+
+.badge.type-covers {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+}
+
+.badge.type-exempt {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+}
+
 .participants-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

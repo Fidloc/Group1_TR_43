@@ -46,7 +46,16 @@ public static class EventManagement
             budgetLimit = parsedBudget;
         }
 
-        request = new CreateEventRequest(organizerId, title.Trim(), date, place.Trim(), description.Trim(), budgetLimit);
+        // необов'язковий тип події: відсутній або null = EqualSplit
+        var eventType = EventType.EqualSplit;
+        code = "invalid_event_type";
+        if (body.TryGetProperty("type", out var typeElement) && typeElement.ValueKind != JsonValueKind.Null)
+        {
+            if (!TryParseEventType(typeElement, out eventType))
+                return false;
+        }
+
+        request = new CreateEventRequest(organizerId, title.Trim(), date, place.Trim(), description.Trim(), budgetLimit, eventType);
         code = null;
         return true;
     }
@@ -91,6 +100,13 @@ public static class EventManagement
                 created = null;
                 return budgetError;
             }
+        }
+
+        var typeError = created.TrySetEventType(request.Type);
+        if (typeError is not null)
+        {
+            created = null;
+            return typeError;
         }
 
         organizer = new Participation
@@ -179,8 +195,15 @@ public static class EventManagement
         if (error is not null)
             return error;
 
-        // null = бюджет не змінюється
-        return request.BudgetLimit is null ? null : ev.TrySetBudgetLimit(request.BudgetLimit);
+        if (request.BudgetLimit is not null)
+        {
+            error = ev.TrySetBudgetLimit(request.BudgetLimit);
+            if (error is not null)
+                return error;
+        }
+
+        // null = тип події не змінюється
+        return request.Type is null ? null : ev.TrySetEventType(request.Type.Value);
     }
 
     // UC-10 UC-11
@@ -226,7 +249,7 @@ public static class EventManagement
             ev.Id, ev.Title, ev.Date, ev.Place, ev.Description, ev.InviteCode,
             ev.Status.ToString(), organizerId,
             members.Select(ToParticipant).ToArray(),
-            ev.BudgetLimit, totalSpent);
+            ev.BudgetLimit, totalSpent, ev.Type.ToString());
     }
 
     public static ParticipantDto ToParticipant(Participation p) =>
@@ -265,5 +288,26 @@ public static class EventManagement
             return false;
         value = element.GetString() ?? "";
         return true;
+    }
+
+    private static bool TryParseEventType(JsonElement element, out EventType eventType)
+    {
+        eventType = EventType.EqualSplit;
+
+        if (element.ValueKind == JsonValueKind.String)
+        {
+            var text = element.GetString();
+            return !string.IsNullOrWhiteSpace(text) &&
+                   Enum.TryParse(text.Trim(), ignoreCase: true, out eventType) &&
+                   Enum.IsDefined(eventType);
+        }
+
+        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out var raw))
+        {
+            eventType = (EventType)raw;
+            return Enum.IsDefined(eventType);
+        }
+
+        return false;
     }
 }

@@ -12,4 +12,5 @@ public sealed record EventDetailsDto(
     int OrganizerUserId,
     ParticipantDto[] Participants,
     decimal? BudgetLimit = null,
-    decimal TotalSpent = 0m);
+    decimal TotalSpent = 0m,
+    string Type = "EqualSplit");

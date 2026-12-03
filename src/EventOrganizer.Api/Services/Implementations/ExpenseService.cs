@@ -2,6 +2,7 @@ using EventOrganizer.Api.Contracts;
 using EventOrganizer.Api.Data.Interfaces;
 using EventOrganizer.Api.Models;
 using EventOrganizer.Api.Services.Interfaces;
+using EventOrganizer.Api.Services.Strategies;
 
 namespace EventOrganizer.Api.Services.Implementations;
 
@@ -10,15 +11,19 @@ public sealed class ExpenseService : IExpenseService
     private readonly IExpenseRepository _expenseRepository;
     private readonly IEventRepository _eventRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IExpenseSplitStrategyResolver _strategyResolver;
 
     public ExpenseService(
         IExpenseRepository expenseRepository,
         IEventRepository eventRepository,
-        IUserRepository userRepository)
+        IUserRepository userRepository,
+        IExpenseSplitStrategyResolver? strategyResolver = null)
     {
         _expenseRepository = expenseRepository;
         _eventRepository = eventRepository;
         _userRepository = userRepository;
+        _strategyResolver = strategyResolver ?? new ExpenseSplitStrategyResolver(
+            [new EqualSplitStrategy(), new OrganizerCoversStrategy(), new OrganizerExemptStrategy()]);
     }
 
     // UC-05 + US-03: перевірка бюджету і атомарне збереження витрати разом із частками
@@ -46,13 +51,14 @@ public sealed class ExpenseService : IExpenseService
 
         var shares = new List<ExpenseShare>();
         var selectedIds = request.ShareParticipantIds?.Distinct().ToArray() ?? Array.Empty<int>();
-        if (selectedIds.Length > 0)
+        if (selectedIds.Length > 0 || ev.Type == EventType.OrganizerCovers)
         {
             var validMembers = allParticipations.Select(p => p.Id).ToHashSet();
             if (selectedIds.Any(id => !validMembers.Contains(id)))
                 return (null, "participant_not_found");
 
-            shares = ExpenseCalculator.SplitEqually(expense.Id, expense.Amount, selectedIds);
+            var strategy = _strategyResolver.Resolve(ev.Type);
+            shares = strategy.CalculateShares(expense.Id, expense.Amount, selectedIds, allParticipations);
             if (shares.Sum(s => s.Amount) != expense.Amount)
                 return (null, "sum_mismatch");
         }
@@ -105,7 +111,8 @@ public sealed class ExpenseService : IExpenseService
         if (selectedIds.Any(id => !validMembers.Contains(id)))
             return (null, "participant_not_found");
 
-        var calculated = ExpenseCalculator.SplitEqually(expense.Id, expense.Amount, selectedIds);
+        var strategy = _strategyResolver.Resolve(ev.Type);
+        var calculated = strategy.CalculateShares(expense.Id, expense.Amount, selectedIds, participations);
 
         if (calculated.Sum(s => s.Amount) != expense.Amount)
             return (null, "sum_mismatch");
