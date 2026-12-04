@@ -16,7 +16,8 @@ public static class UserEndpoints
             if (error is not null)
                 return ApiErrors.Result(error);
 
-            return Results.Created($"/api/users/{created!.Id}", created);
+            var dto = new UserDto(created!.Id, created.Email, created.Name);
+            return Results.Created($"/api/users/{dto.Id}", dto);
         });
 
         // Вхід у систему (UC-02)
