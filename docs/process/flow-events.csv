@@ -1,19 +1,20 @@
-час,картка,попередній стан,новий стан,відповідальний,доказ
-2026-11-30T17:29+02:00,#36,Todo,In Progress,@voodoomeggy,Стартовано Крок 0 та зафіксовано контракти EventType і Strategy у гілці feat/lab8-contracts
-2026-11-30T18:05+02:00,#36,In Progress,Review,@voodoomeggy,Відкрито PR #43 з контрактами та міграцією AddEventType
-2026-12-02T00:18+02:00,#37,Todo,In Progress,@tkmarichka27-jpg,Налаштовано Kanban Board (label:lab-8) і створено гілку docs/lab8-kanban-metrics-and-rc1
-2026-12-02T11:00+02:00,#40,Todo,In Progress,@voodoomeggy,Стартовано оновлення фасаду, UI та SQLite-тестів у гілці feat/event-type-db-and-ui
-2026-12-02T11:10+02:00,#39,Todo,In Progress,@Fidloc,Стартовано реалізацію стратегій GoF і coverlet у гілці feat/event-type-strategies-and-ci
-2026-12-02T11:36+02:00,#40,In Progress,Review,@voodoomeggy,Коміт із оновленням UI/фасаду та відкриття PR #44
-2026-12-02T11:45+02:00,#39,In Progress,Review,@Fidloc,Коміт 6022de0 зі стратегіями розподілу витрат і coverlet.collector у ci.yml; відкрито PR
-2026-12-02T17:15+02:00,#38,Todo,In Progress,@ansstassya,Стартовано виправлення термінового дефекту FR-16 у гілці fix/budget-limit-below-spent
-2026-12-02T17:43+02:00,#38,In Progress,Review,@ansstassya,Коміти відтворення та виправлення BudgetLimit < totalSpent (17:39-17:43); відкрито PR #42
-2026-12-02T22:30+02:00,#38,Review,Done,@voodoomeggy,Рев'ю та мерж PR #42 (виправлення дефекту FR-16) у main
-2026-12-02T22:33+02:00,#36,Review,Done,@Fidloc,Мерж PR #43 (Крок 0: контракти та міграція AddEventType) у main
-2026-12-02T22:35+02:00,#40,Review,Done,@ansstassya,Рев'ю та мерж PR #44 (UI, фасад і SQLite-тести EventType) у main
-2026-12-02T22:45+02:00,#41,Todo,In Progress,@tkmarichka27-jpg,Витягнуто фіналізацію метрик і моделей після мержу PR #42-#44 та звільнення слотів WIP
-2026-12-02T23:43+02:00,#37,In Progress,Review,@tkmarichka27-jpg,Коміт fc31a4a та PR із правилами Канбан і матрицею ризиків у docs/process/kanban.md
-2026-12-02T23:43+02:00,#41,In Progress,Review,@tkmarichka27-jpg,Коміт fc31a4a з оновленими моделями та метриками потоку (доопрацьовано після рев'ю 3 груд)
-2026-12-03T11:35+02:00,#39,Review,Done,@tkmarichka27-jpg,Схвалено та змержено PR Івана зі стратегіями GoF і CI coverlet.collector у main
-2026-12-03T12:15+02:00,#37,Review,Done,@Fidloc,Схвалено та змержено правила Канбан у складі фінального PR документації в main
-2026-12-03T12:15+02:00,#41,Review,Done,@Fidloc,Змержено фінальну документацію в main та зафіксовано реліз-кандидат тегом v2.1.0-rc.1
+2026-12-04T14:30+02:00,#56,Todo,In Progress,@tkmarichka27-jpg,Стартовано Крок 0: створено картки #50-#56 та зафіксовано початкові пороги у docs/quality/profile.md
+2026-12-04T14:40+02:00,#50,Todo,In Progress,@voodoomeggy,Запущено перший аналіз SonarQube Community Build на v2.1.0-rc.1 (fc1a842): 45 Open issues (1 Blocker)
+2026-12-04T15:10+02:00,#50,In Progress,Done,@voodoomeggy,Зафіксовано результати початкового скану SonarQube у docs/quality/evidence/static-results.md
+2026-12-04T15:12+02:00,#56,In Progress,Todo,@tkmarichka27-jpg,Повернуто картку #56 у Todo для вивільнення слотів WIP=3 перед паралельним Етапом 1
+2026-12-04T15:15+02:00,#51,Todo,In Progress,@voodoomeggy,Стартовано гілку fix/lab9-sonarqube-and-test-db (ConnectionStrings:DefaultConnection та виправлення Issues)
+2026-12-04T15:52+02:00,#51,In Progress,Review,@voodoomeggy,Коміти ca15b90 та 6c7d454: повторний скан SonarQube (45 -> 6 issues, 0 Blocker/Reliability) і відкриття PR
+2026-12-04T16:25+02:00,#51,Review,Done,@tkmarichka27-jpg,Рев'ю та мерж PR fix/lab9-sonarqube-and-test-db у main
+2026-12-04T17:10+02:00,#52,Todo,In Progress,@Fidloc,Стартовано гілку perf/lab9-jmeter-primary: підготовка perf-test.db та сценарію JMeter
+2026-12-04T17:25+02:00,#53,Todo,In Progress,@ansstassya,Стартовано гілку test/lab9-jmeter-repeat-and-security: повторний прогін JMeter
+2026-12-04T18:15+02:00,#52,In Progress,Review,@Fidloc,Збережено expenses-history.jmx та expenses-run1.jtl (p95 = 3 мс, Error % = 0.00%); відкрито PR
+2026-12-04T18:45+02:00,#52,Review,Done,@tkmarichka27-jpg,Рев'ю та мерж PR perf/lab9-jmeter-primary у main
+2026-12-04T18:50+02:00,#53,In Progress,Review,@ansstassya,Завершено повторний замір JMeter у expenses-run2.jtl (p95 = 1 мс, Error % = 0.00%)
+2026-12-04T18:55+02:00,#54,Todo,In Progress,@ansstassya,Виконання динамічних перевірок надійності (201/409 після перезапуску) та безпеки (400/403/логи)
+2026-12-04T19:20+02:00,#53,Review,Done,@Fidloc,Підтверджено відтворюваність замірів JMeter (expenses-run2.jtl)
+2026-12-04T19:45+02:00,#54,In Progress,Review,@ansstassya,Оформлено docs/quality/evidence/dynamic-checks.md та відкрито PR test/lab9-jmeter-repeat-and-security
+2026-12-04T20:15+02:00,#54,Review,Done,@voodoomeggy,Рев'ю та мерж PR test/lab9-jmeter-repeat-and-security у main (194/194 Passed)
+2026-12-04T23:45+02:00,#55,Todo,In Progress,@tkmarichka27-jpg,Побудовано UML-діаграму компонентів (docs/images/component-diagram.svg) та опис docs/models/components.md
+2026-12-05T00:50+02:00,#56,Todo,In Progress,@tkmarichka27-jpg,Оновлено фінальний docs/quality/profile.md, kanban.md та flow-events.csv у гілці docs/lab9-quality-profile-components-rc2
+2026-12-05T00:55+02:00,#55,In Progress,Review,@tkmarichka27-jpg,Передано UML-діаграму компонентів у PR docs/lab9-quality-profile-components-rc2 на рев'ю
+2026-12-05T01:00+02:00,#56,In Progress,Review,@tkmarichka27-jpg,Відкрито фінальний PR документації та профілю якості для випуску v2.1.0-rc.2
