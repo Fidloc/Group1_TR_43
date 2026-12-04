@@ -1,0 +1,32 @@
+# Результати статичного аналізу SonarQube (ЛР №9)
+
+## Результат статичного аналізу
+- Початковий коміт: `fc1a842` (`v2.1.0-rc.1`)
+- Проєкт і початковий аналіз: `http://localhost:9000/dashboard?id=event-organizer` (ключ проєкту: `event-organizer`; початковий статус `Overall Code`: `Quality gate = Passed`, `45 Open issues`: Security `0 (A)`, Reliability `36 (C)`, Maintainability `9 (A)`, у тому числі `1 Blocker`; Duplications `0.0%`)
+- Версії сервера та сканера: `SonarQube Community Build 26.12.0.136340`, `dotnet-sonarscanner 12.1.0`, `.NET 9.0`
+- Профіль правил і область аналізу: `Sonar way` (`C#`, `HTML`), область `Overall Code`
+- Правила та повідомлення початкового скану:
+  - Maintainability `Blocker` (`csharpsquid:S2699`): `"Add at least one assertion to this test case."`
+  - Reliability `Medium` (`csharpsquid:S6966`): `"Await MigrateAsync instead."` та `"Await RunAsync instead."`
+  - Reliability `Medium` (`csharpsquid:S3903`): `"Move 'EventActions' into a named namespace."` та `"Move 'ExpenseActions' into a named namespace."`
+  - Reliability `Medium` (`Web:S6853`, tags `accessibility`, `wcag2-a`, 32 зауваження): `"A form label must be associated with a control and have accessible text."` та `"Add an \"id\" attribute to this input field and associate it with a label."`
+  - Додатково `8` неблокувальних зауважень категорії `Maintainability` зафіксовані як прийнятний технічний борг.
+- Розташування в коді:
+  - `tests/EventOrganizer.Tests/UnitTest1.cs` (рядок `6`)
+  - `src/EventOrganizer.Api/Program.cs` (рядки `65`, `97`)
+  - `src/EventOrganizer.Client/EventActions.cs` (рядок `6`) та `src/EventOrganizer.Client/ExpenseActions.cs` (рядок `7`)
+  - `src/EventOrganizer.Api/Pages/Index.cshtml` (рядки `146–194`, 12 зауважень) та `src/EventOrganizer.Api/Pages/Events/Details.cshtml` (рядки `182–310`, 20 зауважень)
+- Можлива проблема та її наслідок:
+  - Порожній шаблонний тест `UnitTest1.Test1` створює фіктивний тест без жодної перевірки тверджень (`Maintainability / Blocker`).
+  - Синхронні виклики `Migrate()` і `Run()` в асинхронному життєвому циклі застосунку та типи без іменованого простору імен знижують надійність і супроводжуваність (`Reliability`, `Maintainability`).
+  - Відсутні зв'язки `<label for>` ↔ `id` у Razor-формах порушують вимоги доступності WCAG 2.0 Level A та коректне фокусування полів (`Reliability / Accessibility`).
+- Рішення та пов’язана задача:
+  - Гілка `fix/lab9-sonarqube-and-test-db` (підготовка до PR у `main`):
+    - Видалено порожній шаблонний тест `tests/EventOrganizer.Tests/UnitTest1.cs`.
+    - У `src/EventOrganizer.Api/Program.cs` застосовано `CreateAsyncScope()` + `await db.Database.MigrateAsync()` і `await app.RunAsync()`, а також додано конфігурований `ConnectionStrings:DefaultConnection` (із резервним значенням `eventorganizer.db`) для запуску JMeter на ізольованій тестовій БД.
+    - У `src/EventOrganizer.Client/EventActions.cs`, `src/EventOrganizer.Client/ExpenseActions.cs` і `src/EventOrganizer.Client/Program.cs` оформлено простір імен `EventOrganizer.Client`.
+    - У `src/EventOrganizer.Api/Pages/Index.cshtml`, `src/EventOrganizer.Api/Pages/Events/Details.cshtml` та `src/EventOrganizer.Api/wwwroot/styles.css` прив'язано всі поля форм через `for`/`id`, а підписи груп чекбоксів переведено на `<span class="field-label">`.
+    - Додано `.sonarqube/` до `.gitignore`.
+- Коміт після зміни: `ca15b90` (локальне складання `dotnet build EventOrganizer.sln --nologo`: `0 Warning(s), 0 Error(s)`; тести `dotnet test EventOrganizer.sln --nologo -v minimal`: `Passed! - Failed: 0, Passed: 192, Skipped: 0, Total: 192`)
+- Повторний аналіз: *очікує виконання* (`Pending` — виконати `dotnet sonarscanner begin → build --no-incremental → test → end` на гілці `fix/lab9-sonarqube-and-test-db` і зафіксувати оновлені показники з `http://localhost:9000/dashboard?id=event-organizer`)
+- Стан повідомлення та висновок: виправлення закомічені у `ca15b90`, усі `192` реальні функціональні та інтеграційні тести (`192/192`) проходять без помилок та попереджень складання; підтвердження закриття всіх `36 Reliability` та `1 Blocker` зауважень у SonarQube очікується після повторного сканування.
