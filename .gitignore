@@ -158,6 +158,8 @@ coverage*.json
 coverage*.xml
 coverage*.info
 
+.sonarqube/
+
 # Visual Studio code coverage results
 *.coverage
 *.coveragexml

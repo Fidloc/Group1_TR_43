@@ -179,8 +179,8 @@
         </p>
         <form method="post" asp-page-handler="AddExpense" asp-route-id="@ev.Id">
             <div class="field">
-                <label>Хто оплатив</label>
-                <select name="payerId">
+                <label for="payerId">Хто оплатив</label>
+                <select id="payerId" name="payerId">
                     <option value="0" selected>— Оберіть платника —</option>
                     @foreach (var p in Model.Participants)
                     {
@@ -191,16 +191,16 @@
             </div>
             <div class="form-row">
                 <div class="field">
-                    <label>Сума витрати (грн)</label>
-                    <input type="text" name="expenseAmount" placeholder="0.00" required />
+                    <label for="expenseAmount">Сума витрати (грн)</label>
+                    <input id="expenseAmount" type="text" name="expenseAmount" placeholder="0.00" required />
                 </div>
                 <div class="field">
-                    <label>Опис покупки</label>
-                    <input type="text" name="expenseDesc" placeholder="За що сплачено" />
+                    <label for="expenseDesc">Опис покупки</label>
+                    <input id="expenseDesc" type="text" name="expenseDesc" placeholder="За що сплачено" />
                 </div>
             </div>
             <div class="field">
-                <label>Миттєво поділити порівну між (необов'язково)</label>
+                <span class="field-label">Миттєво поділити порівну між (необов'язково)</span>
                 <div class="chips-select">
                     @foreach (var p in Model.Participants)
                     {
@@ -233,8 +233,8 @@
         <p class="subtitle">Оберіть збережену витрату та залучених учасників</p>
         <form method="post" asp-page-handler="Distribute" asp-route-id="@ev.Id">
             <div class="field">
-                <label>Витрата для розподілу</label>
-                <select name="distExpenseId">
+                <label for="distExpenseId">Витрата для розподілу</label>
+                <select id="distExpenseId" name="distExpenseId">
                     <option value="0" selected>— Оберіть витрату —</option>
                     @foreach (var item in Model.Expenses)
                     {
@@ -245,7 +245,7 @@
                 </select>
             </div>
             <div class="field">
-                <label>Залучені учасники</label>
+                <span class="field-label">Залучені учасники</span>
                 <div class="chips-select">
                     @foreach (var p in Model.Participants)
                     {
@@ -278,22 +278,22 @@
         <form method="post" asp-page-handler="EditEvent" asp-route-id="@ev.Id">
             <div class="grid-2">
                 <div class="field">
-                    <label>Нова назва</label>
-                    <input type="text" name="editTitle" value="@ev.Title" required />
+                    <label for="editTitle">Нова назва</label>
+                    <input id="editTitle" type="text" name="editTitle" value="@ev.Title" required />
                 </div>
                 <div class="field">
-                    <label>Нова дата</label>
-                    <input type="date" name="editDate" value="@ev.Date.ToString("yyyy-MM-dd")" required />
+                    <label for="editDate">Нова дата</label>
+                    <input id="editDate" type="date" name="editDate" value="@ev.Date.ToString("yyyy-MM-dd")" required />
                 </div>
             </div>
             <div class="form-row">
                 <div class="field">
-                    <label>Нове місце</label>
-                    <input type="text" name="editPlace" value="@ev.Place" />
+                    <label for="editPlace">Нове місце</label>
+                    <input id="editPlace" type="text" name="editPlace" value="@ev.Place" />
                 </div>
                 <div class="field">
-                    <label>Новий опис</label>
-                    <input type="text" name="editDesc" value="@ev.Description" />
+                    <label for="editDesc">Новий опис</label>
+                    <input id="editDesc" type="text" name="editDesc" value="@ev.Description" />
                 </div>
             </div>
             <div class="form-row">
@@ -306,8 +306,8 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>Ліміт бюджету (грн, порожньо — без змін)</label>
-                    <input type="text" name="editBudget" placeholder="@(ev.BudgetLimit.HasValue ? ev.BudgetLimit.Value.ToString("F2") : "Не встановлено")" />
+                    <label for="editBudget">Ліміт бюджету (грн, порожньо — без змін)</label>
+                    <input id="editBudget" type="text" name="editBudget" placeholder="@(ev.BudgetLimit.HasValue ? ev.BudgetLimit.Value.ToString("F2") : "Не встановлено")" />
                 </div>
             </div>
             <button type="submit" class="btn-secondary" style="margin-top: 6px;">Зберегти зміни події</button>

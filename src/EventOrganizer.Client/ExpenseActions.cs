@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+namespace EventOrganizer.Client;
+
 // Клієнтська дія UC-05 «Зареєструвати витрату»
 public static class ExpenseActions
 {

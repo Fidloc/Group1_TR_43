@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
+namespace EventOrganizer.Client;
+
 // Cценарій UC-07
 public static class EventActions
 {
