@@ -143,28 +143,28 @@
         <form method="post" asp-page-handler="CreateEvent">
             <div class="form-row">
                 <div class="field">
-                    <label>Назва події</label>
-                    <input type="text" name="eventTitle" placeholder="Назва поїздки чи зустрічі" required />
+                    <label for="eventTitle">Назва події</label>
+                    <input id="eventTitle" type="text" name="eventTitle" placeholder="Назва поїздки чи зустрічі" required />
                 </div>
                 <div class="field">
-                    <label>Дата проведення</label>
-                    <input type="date" name="eventDate" required />
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="field">
-                    <label>Місце</label>
-                    <input type="text" name="eventPlace" placeholder="Місто або локація" />
-                </div>
-                <div class="field">
-                    <label>Ліміт бюджету (грн, необов'язково)</label>
-                    <input type="text" name="budgetLimit" placeholder="Наприклад: 2500.00" />
+                    <label for="eventDate">Дата проведення</label>
+                    <input id="eventDate" type="date" name="eventDate" required />
                 </div>
             </div>
             <div class="form-row">
                 <div class="field">
-                    <label>Опис</label>
-                    <input type="text" name="eventDescription" placeholder="Короткий опис заходу" />
+                    <label for="eventPlace">Місце</label>
+                    <input id="eventPlace" type="text" name="eventPlace" placeholder="Місто або локація" />
+                </div>
+                <div class="field">
+                    <label for="budgetLimit">Ліміт бюджету (грн, необов'язково)</label>
+                    <input id="budgetLimit" type="text" name="budgetLimit" placeholder="Наприклад: 2500.00" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label for="eventDescription">Опис</label>
+                    <input id="eventDescription" type="text" name="eventDescription" placeholder="Короткий опис заходу" />
                 </div>
                 <div class="field">
                     <label for="eventType">Тип розподілу витрат</label>
@@ -190,8 +190,8 @@
         </p>
         <form method="post" asp-page-handler="JoinEvent">
             <div class="field">
-                <label>Код запрошення</label>
-                <input type="text" name="inviteCode" placeholder="Введіть 8-символьний код від організатора" required />
+                <label for="inviteCode">Код запрошення</label>
+                <input id="inviteCode" type="text" name="inviteCode" placeholder="Введіть 8-символьний код від організатора" required />
             </div>
             <div style="margin-top: 24px;">
                 <button type="submit" class="btn-secondary">Приєднатися за кодом</button>

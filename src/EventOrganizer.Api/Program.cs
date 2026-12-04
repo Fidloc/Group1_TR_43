@@ -39,8 +39,14 @@ builder.Services.AddHttpClient<IEventOrganizerApiFacade, EventOrganizerApiFacade
 });
 
 var dbPath = Path.Combine(builder.Environment.ContentRootPath, "eventorganizer.db");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    connectionString = $"Data Source={dbPath}";
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite($"Data Source={dbPath}"));
+    options.UseSqlite(connectionString));
 
 // Реєстрація розділені репозиторії SQLite у DI (ISP)
 builder.Services.AddScoped<IUserRepository, SqliteUserRepository>();
@@ -59,10 +65,10 @@ builder.Services.AddScoped<IExpenseService, ExpenseService>();
 var app = builder.Build();
 
 // Автоматичне застосування міграцій бази даних при запуску
-using (var scope = app.Services.CreateScope())
+await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    await db.Database.MigrateAsync();
 }
 
 app.UseStaticFiles();
@@ -94,6 +100,6 @@ app.MapDistributionEndpoints();
 // Razor Pages
 app.MapRazorPages();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }
