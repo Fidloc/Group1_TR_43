@@ -489,3 +489,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Allow release documentation under docs/release/ despite [Rr]elease/ build rule
+!docs/release/
+!docs/release/**
